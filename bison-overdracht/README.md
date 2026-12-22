@@ -31,6 +31,12 @@ Het Excel wordt alleen in je eigen browser gelezen. Er wordt niets geüpload of 
 
 De tabellen met verbeteracties staan in het Excel als plaatjes. Het dashboard leest die plaatjes in de browser met tekstherkenning en toont ze bij **Verbeteracties uit de weekbladen**. Dat werkt alleen via de website (GitHub Pages), niet als je `index.html` als los bestand opent. De eerste keer duurt het ongeveer een halve minuut; daarna onthoudt de browser het. Een enkel woord kan verkeerd gelezen zijn. De samengevoegde lijst "Beste oplossingen" staat apart in `index.html` (zoek op `OPLOSSINGEN`). Ook de thema's en trefwoorden (`THEMAS`) en de partijen (`PARTIJEN`) zijn daar aan te passen.
 
+## Offline versie
+
+`bison-dashboard-offline.html` is het hele dashboard in één bestand. Download het, zet het op je computer of een netwerkschijf, en open het met dubbelklik. Er is geen internet nodig. Alles werkt, behalve het lezen van de plaatjes met verbeteracties (dat werkt alleen in de websiteversie). Zonder internet gebruikt de browser een standaardlettertype.
+
+Na een wijziging in `index.html` maak je de offline versie opnieuw met `python3 tools/maak-offline.py`.
+
 ## Let op
 
 Deze repo is openbaar. Zet het Excel er niet in, want dan kan iedereen de meldingen lezen. Het dashboard kan een bestand `data/rapportage.xlsx` automatisch laden, maar gebruik dat alleen in een privé-omgeving.

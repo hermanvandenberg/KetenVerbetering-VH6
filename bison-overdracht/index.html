@@ -1725,7 +1725,7 @@ async function leesVerbeteracties(D, book) {
 function drawVerbeteracties() {
   const st = $('va-status'); const tb = $('t-va'); if (!st || !tb) return;
   const msg = { leeg: 'Laad het Excel om de verbeteracties te lezen.', geen: 'In dit bestand staan geen plaatjes.',
-    lokaal: 'Het lezen van plaatjes werkt alleen in de websiteversie van het dashboard (via GitHub Pages), niet als je index.html als los bestand opent.',
+    lokaal: 'Het lezen van plaatjes werkt alleen in de websiteversie van het dashboard (via GitHub Pages), niet als je het dashboard als los bestand opent (ook niet de offline versie). Alle andere onderdelen werken wel.',
     bezig: `Plaatjes worden gelezen in je browser: ${F.int(VA.gelezen)} van ${F.int(VA.totaal)}. De eerste keer duurt dit even; daarna onthoudt deze browser het.`,
     klaar: `${F.int(VA.items.length)} verbeteracties gelezen uit ${F.int(VA.plaatjes || 0)} plaatjes.`,
     fout: 'Het lezen van de plaatjes is niet gelukt: ' + VA.fout };
