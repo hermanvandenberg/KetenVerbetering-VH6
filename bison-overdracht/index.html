@@ -76,7 +76,26 @@ select, input[type=search] { font: inherit; color: var(--fg); background: var(--
 .tile { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: grid; gap: 2px; align-content: start; }
 .tile .lbl { font-size: .8rem; color: var(--muted); }
 .tile .val { font-family: var(--display); font-size: 2.1rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
-.tile.warn .val { color: var(--warn); } .tile.bad .val { color: var(--bad); }
+.tile.warn .val { color: var(--warn); } .tile.bad .val { color: var(--bad); } .tile.ok .val { color: var(--ok); }
+.kader { display: grid; gap: 12px; }
+.kader .tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+.kader .basis { font-size: .85rem; color: var(--muted); margin: 0; }
+.spqdc-kop { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; margin-bottom: 10px; }
+.spqdc-kop h2 { margin: 0; }
+.spqdc { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 12px; }
+.spq { position: relative; border-top: 4px solid var(--accent); }
+.spq .kop { display: flex; align-items: center; gap: 8px; }
+.spq .letter { font-family: var(--display); font-size: 1.05rem; font-weight: 700; width: 1.9rem; height: 1.9rem; border-radius: 50%; display: inline-grid; place-items: center; background: var(--accent-soft); color: var(--accent); flex: none; }
+.spq .naam { font-weight: 600; flex: 1 1 auto; }
+.spq-kies { font: inherit; font-size: .78rem; border: 1px solid var(--line); border-radius: var(--r); background: transparent; color: var(--accent); padding: 2px 8px; cursor: pointer; }
+.spq-kies:hover, .spq-kies:focus-visible { border-color: var(--accent); }
+.spq .kpi { font-size: .85rem; }
+.spq .val.leeg { font-size: 1.1rem; color: var(--muted); }
+.spq svg { width: 100%; height: 34px; display: block; margin-top: 4px; }
+.spq svg rect { fill: var(--accent); opacity: .55; } .spq svg rect.laatst { opacity: 1; }
+.spq svg path { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+.spq-keuze label { display: grid; grid-template-columns: 2rem 1fr; gap: 8px; align-items: center; }
+.spq-keuze select { max-width: 100%; min-width: 0; }
 .tile .note { font-size: .78rem; color: var(--muted); }
 section { display: grid; gap: 14px; }
 .wrap > *, section > *, .grid > *, .grid-3 > *, .wide > *, .card > * { min-width: 0; }
@@ -192,7 +211,7 @@ dialog#detail::backdrop { background: rgba(10, 20, 30, .45); }
   :root:root:not([data-theme="none"]) { --bg: #ffffff; --panel: #ffffff; --fg: #15212c; --muted: #4b5865; --line: #d5dbe1; --accent: #1d5a8c; --accent-soft: #d6e4f0;
     --ok: #2f8a4c; --warn: #d98a12; --bad: #c8372d; --none: #b7a6c9; --grid: #e8edf1; --axis: #b9c3cc; --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; color-scheme: light; }
   body { padding: 0; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .loader, .filters, .indeling, .seg, .duw, .link-knop, .inzicht .link, footer, .tabs, #vgl-beheer, #vgl-toevoegen, .mpchip button, dialog { display: none !important; }
+  .loader, .filters, .indeling, .spq-kies, .seg, .duw, .link-knop, .inzicht .link, footer, .tabs, #vgl-beheer, #vgl-toevoegen, .mpchip button, dialog { display: none !important; }
   .card, tr { break-inside: avoid; }
   .tablebox { max-height: none; overflow: visible; }
   body.print-vgl #dash > section:not(#vergelijken), body.print-vgl .head .lede { display: none !important; }
@@ -228,13 +247,29 @@ dialog#detail::backdrop { background: rgba(10, 20, 30, .45); }
   </header>
 
   <main class="wrap" id="dash" hidden>
-    <section class="tiles" id="kerncijfers" aria-label="Kerncijfers" data-naam="Kerncijfers">
-      <div class="tile"><span class="lbl">Diensten in de rapportage</span><span class="val" id="k-diensten">—</span><span class="note">Dag- en nachtdiensten</span></div>
-      <div class="tile warn"><span class="lbl">Oranje of rood</span><span class="val" id="k-pct">—</span><span class="note">Van de diensten met overdracht</span></div>
-      <div class="tile bad"><span class="lbl">Rode diensten</span><span class="val" id="k-rood">—</span><span class="note">Zwaarste beleving</span></div>
-      <div class="tile"><span class="lbl">Gem. actieve vaartijd</span><span class="val" id="k-vaart">—</span><span class="note">Uur per dienst, waar ingevuld</span></div>
-      <div class="tile"><span class="lbl">Geen overdracht ontvangen</span><span class="val" id="k-geen">—</span><span class="note">Diensten zonder ingevuld formulier</span></div>
-      <div class="tile bad"><span class="lbl">Veiligheidsmeldingen</span><span class="val" id="k-veilig">—</span><span class="note">Ongevallen en onveilige situaties</span></div>
+    <section id="spqdc" aria-labelledby="spqdc-titel" data-naam="SPQDC (kpi's)">
+      <div class="spqdc-kop"><h2 id="spqdc-titel">SPQDC</h2><span class="muted small" id="spqdc-periode" style="margin-right:auto"></span><button class="btn-licht" type="button" id="spqdc-knop" aria-expanded="false" aria-controls="spqdc-keuze">KPI's kiezen</button></div>
+      <div class="indeling spq-keuze" id="spqdc-keuze" hidden>
+        <h3>Welke KPI staat waar?</h3>
+        <p class="note">Kies per letter een meetpunt. Alle kolommen uit het Excel, de beleving en de meldingen per thema zijn te kiezen. De keuze blijft bewaard in deze browser.</p>
+        <div id="spqdc-lijst" style="display:grid;gap:8px"></div>
+        <div class="acties"><button class="btn" type="button" id="spqdc-klaar">Klaar</button><button class="btn-licht" type="button" id="spqdc-standaard">Standaard-KPI's</button></div>
+      </div>
+      <div class="spqdc" id="spqdc-tegels"></div>
+    </section>
+
+    <section id="kerncijfers" aria-labelledby="kern-titel" data-naam="Beleving: groene, oranje en rode diensten">
+      <div class="card kader">
+        <div class="kaartkop"><h3 id="kern-titel">Beleving van de diensten</h3><p class="basis" id="k-basis"></p></div>
+        <div class="tiles">
+          <div class="tile ok"><span class="lbl">Groen</span><span class="val" id="k-groen">—</span><span class="note" id="k-groen-n">Van de diensten met overdracht</span></div>
+          <div class="tile warn"><span class="lbl">Oranje</span><span class="val" id="k-oranje">—</span><span class="note" id="k-oranje-n">Van de diensten met overdracht</span></div>
+          <div class="tile bad"><span class="lbl">Rood</span><span class="val" id="k-rood">—</span><span class="note" id="k-rood-n">Van de diensten met overdracht</span></div>
+          <div class="tile"><span class="lbl">Geen overdracht ontvangen</span><span class="val" id="k-geen">—</span><span class="note">Diensten zonder ingevuld formulier</span></div>
+          <div class="tile"><span class="lbl">Diensten in de rapportage</span><span class="val" id="k-diensten">—</span><span class="note">Dag- en nachtdiensten</span></div>
+          <div class="tile"><span class="lbl">Gem. actieve vaartijd</span><span class="val" id="k-vaart">—</span><span class="note">Uur per dienst, waar ingevuld</span></div>
+        </div>
+      </div>
     </section>
 
     <section id="inzichten">
@@ -749,13 +784,15 @@ function render() {
   const dien = D.diensten.filter((r) => inRange(r.week) && (!S.dienst || r.dienst === S.dienst));
   const meld = D.meldingen.filter((m) => inRange(m.week) && dienstPast(m));
   const st = statsOf(dien);
-  const som = (k) => d3.sum(dien, (r) => r[k] || 0);
   $('k-diensten').textContent = F.int(st.n);
-  $('k-pct').textContent = st.pct == null ? '—' : F.pct(st.pct);
-  $('k-rood').textContent = F.int(st.rood);
+  [['groen', st.groen], ['oranje', st.oranje], ['rood', st.rood]].forEach(([k, n]) => {
+    $('k-' + k).textContent = st.met ? F.pct(n / st.met) : '—';
+    $('k-' + k + '-n').textContent = `${F.int(n)} ${n === 1 ? 'dienst' : 'diensten'}`;
+  });
+  $('k-basis').textContent = st.met ? `Percentage van ${F.int(st.met)} diensten met overdracht. Samen oranje of rood: ${F.pct(st.pct)}.` : 'Geen diensten met overdracht in deze selectie.';
   $('k-vaart').textContent = st.vaart == null ? '—' : F.dec1(st.vaart) + ' u';
   $('k-geen').textContent = F.int(st.geen);
-  $('k-veilig').textContent = F.int(som('ongeval') + som('onveilig'));
+  drawSpqdc(dien);
 
   const themaCount = THEMAS.map((t) => ({ code: t.code, naam: t.naam, aantal: meld.filter((m) => m.themas.includes(t.code)).length })).sort((a, b) => b.aantal - a.aantal);
   const top = themaCount[0];
@@ -1012,9 +1049,16 @@ function maakMeetpunten(D) {
     { key: 'b:score', label: 'Beleving (0 groen, 1 oranje, 2 rood)', groep: 'Beleving', agg: 'gem', get: (r) => (kleur(r) ? { Groen: 0, Oranje: 1, Rood: 2 }[r.beleving] : null) },
     { key: 'b:geen', label: 'Geen overdracht ontvangen', groep: 'Beleving', agg: 'pct', get: (r) => (r.beleving === 'Geen overdracht' ? 1 : 0) }
   ].concat(D.kolommen.map((k) => ({ key: 'k:' + k.key, label: k.label, groep: 'Kolommen uit het Excel', agg: k.soort, eenheid: k.eenheid, get: (r) => (r.m && k.key in r.m ? r.m[k.key] : null) })))
+    .concat(veiligMeetpunt(D))
     .concat([{ key: 'meld:n', label: 'Aantal meldingen', groep: 'Meldingen', agg: 'som', get: (r) => ms(r).length }])
     .concat(THEMAS.map((t) => ({ key: 't:' + t.code, label: 'Melding over ' + kleinLetter(t.naam), groep: 'Meldingen', agg: 'som', get: (r) => ms(r).filter((m) => m.themas.includes(t.code)).length })))
     .concat([{ key: 'd:nacht', label: 'Nachtdienst', groep: 'Dienst', agg: 'pct', get: (r) => (r.dienst === 'Nacht' ? 1 : 0) }]);
+}
+// Veiligheidsmeldingen = ongeval + onveilige situatie (zoals de oude tegel). Alleen als een van beide kolommen bestaat.
+function veiligMeetpunt(D) {
+  const ks = D.kolommen.filter((k) => /^ongeval|onveilig/.test(k.key)).map((k) => k.key); if (!ks.length) return [];
+  return [{ key: 'x:veilig', label: 'Veiligheidsmeldingen (ongeval en onveilige situatie)', groep: 'Samengesteld', agg: 'som',
+    get: (r) => { if (!r.m || !ks.some((k) => k in r.m)) return null; return d3.sum(ks, (k) => r.m[k] || 0); } }];
 }
 const mpVan = (key) => (S.mp || []).find((m) => m.key === key) || null;
 const mpWeek = (mp, rs) => { const vs = rs.map(mp.get).filter((v) => v != null); if (!vs.length) return null; return mp.agg === 'som' ? d3.sum(vs) : d3.mean(vs); };
@@ -1101,12 +1145,13 @@ const vrijeKleur = (v) => { for (let i = 0; i < MAX_MP; i++) if (!v.mp.some((x) 
 function versieMeetpunten(v) { return v.mp.map((x) => ({ mp: mpVan(x.key), kleur: SERIE_KLEUR[x.kleur] })).filter((x) => x.mp); }
 
 // Keuzelijsten vullen met alle meetpunten, gegroepeerd
+function vulMeetpuntSelect(sel, eerste) {
+  const MP = S.mp || []; const groepen = [...new Set(MP.map((m) => m.groep))];
+  sel.replaceChildren(); if (eerste) sel.appendChild(new Option(eerste, ''));
+  groepen.forEach((g) => { const og = document.createElement('optgroup'); og.label = g; MP.filter((m) => m.groep === g).forEach((m) => og.appendChild(new Option(m.label, m.key))); sel.appendChild(og); });
+}
 function vulMeetpuntKeuzes() {
-  const MP = S.mp; const groepen = [...new Set(MP.map((m) => m.groep))];
-  const vul = (sel, eerste) => {
-    sel.replaceChildren(); if (eerste) sel.appendChild(new Option(eerste, ''));
-    groepen.forEach((g) => { const og = document.createElement('optgroup'); og.label = g; MP.filter((m) => m.groep === g).forEach((m) => og.appendChild(new Option(m.label, m.key))); sel.appendChild(og); });
-  };
+  const MP = S.mp; const vul = vulMeetpuntSelect;
   vul($('vgl-toevoegen'), '+ Meetpunt toevoegen…'); vul($('samen-doel'), null);
   if (!mpVan(VK.doel)) VK.doel = 'b:or';
   $('samen-doel').value = VK.doel;
@@ -1547,11 +1592,11 @@ function koppelTegels() {
   const vt = () => mpVan('k:actieve vaartijd') || null;
   const def = {
     'k-diensten': () => toonLijst('Alle diensten', null, sel()),
-    'k-pct': () => toonLijst('Oranje en rode diensten', null, sel().filter((r) => r.beleving === 'Oranje' || r.beleving === 'Rood')),
+    'k-groen': () => toonLijst('Groene diensten', null, sel().filter((r) => r.beleving === 'Groen')),
+    'k-oranje': () => toonLijst('Oranje diensten', null, sel().filter((r) => r.beleving === 'Oranje')),
     'k-rood': () => toonLijst('Rode diensten', 'De diensten met de zwaarste beleving.', sel().filter((r) => r.beleving === 'Rood')),
     'k-vaart': () => toonLijst('Diensten met de meeste vaartijd', 'Gesorteerd van veel naar weinig actieve vaartijd.', sel().filter((r) => r.vaartijd != null).sort((a, b) => b.vaartijd - a.vaartijd), vt() ? [vt()] : []),
-    'k-geen': () => toonLijst('Geen overdracht ontvangen', null, sel().filter((r) => r.beleving === 'Geen overdracht')),
-    'k-veilig': () => toonLijst('Diensten met een veiligheidsmelding', 'Diensten met een ongeval of onveilige situatie.', sel().filter((r) => (r.ongeval || 0) + (r.onveilig || 0) > 0))
+    'k-geen': () => toonLijst('Geen overdracht ontvangen', null, sel().filter((r) => r.beleving === 'Geen overdracht'))
   };
   Object.entries(def).forEach(([id, fn]) => { const tile = $(id).closest('.tile'); tile.classList.add('klik-tegel'); tile.tabIndex = 0; tile.setAttribute('role', 'button'); tile.title = 'Klik voor de diensten'; klikbaar(tile, () => { if (S.data) fn(); }); });
 }
@@ -1858,6 +1903,79 @@ function drawInzichten(D, dien, meld, weeks) {
     li.append(s, body); lijst.appendChild(li);
   });
 }
+
+/* ===== SPQDC: vijf KPI-tegels bovenaan. Per letter is het meetpunt te kiezen (per browser onthouden). ===== */
+const SPQDC_SLEUTEL = 'bison-spqdc-v1';
+const SPQDC_DEF = [
+  { l: 'S', naam: 'Veiligheid', std: 'x:veilig', stdNaam: 'Veiligheidsmeldingen (kolommen Ongeval en Onveilige situatie)' },
+  { l: 'P', naam: 'Mensen', std: 'k:in de sterkte aan dek', stdNaam: 'In de sterkte aan dek' },
+  { l: 'Q', naam: 'Kwaliteit', std: 'k:gebrekkig onderhoud', stdNaam: 'Gebrekkig onderhoud' },
+  { l: 'D', naam: 'Levering', std: 't:plan', stdNaam: 'Meldingen over planning laat, onduidelijk of gewijzigd' },
+  { l: 'C', naam: 'Kosten', std: 'k:herwerk', stdNaam: 'Herwerk' }
+];
+const SPQDC = (() => {
+  let keuze = {};
+  try { const v = JSON.parse(localStorage.getItem(SPQDC_SLEUTEL)); if (v && typeof v === 'object') SPQDC_DEF.forEach((d) => { if (typeof v[d.l] === 'string') keuze[d.l] = v[d.l]; }); } catch (e) { keuze = {}; }
+  const bewaar = () => { try { localStorage.setItem(SPQDC_SLEUTEL, JSON.stringify(keuze)); } catch (e) { /* alleen voor deze sessie */ } };
+  return { key: (d) => keuze[d.l] || d.std, zet: (d, k) => { if (k === d.std) delete keuze[d.l]; else keuze[d.l] = k; bewaar(); }, standaard: () => { keuze = {}; bewaar(); } };
+})();
+const spqUitleg = (mp) => (mp.agg === 'pct' ? 'Van de diensten' : mp.agg === 'gem' ? 'Gemiddeld per dienst, waar ingevuld' : 'Totaal in de gekozen periode');
+function drawSpqdc(dien) {
+  const box = $('spqdc-tegels'); box.replaceChildren();
+  const weeks = [...new Set(dien.map((r) => r.week))].sort((a, b) => a - b);
+  $('spqdc-periode').textContent = weeks.length ? `Week ${wl(weeks[0])} t/m ${wl(weeks[weeks.length - 1])}` + (S.dienst ? ` · alleen ${S.dienst.toLowerCase()}` : '') : '';
+  SPQDC_DEF.forEach((d) => {
+    const mp = mpVan(SPQDC.key(d));
+    const t = el('div', 'tile spq'); t.dataset.l = d.l;
+    const kop = el('div', 'kop'); const lt = el('span', 'letter', d.l); lt.setAttribute('aria-hidden', 'true');
+    const kies = el('button', 'spq-kies', 'Wijzig'); kies.type = 'button'; kies.setAttribute('aria-label', `KPI voor ${d.l} (${d.naam}) kiezen`);
+    kies.addEventListener('click', (e) => { e.stopPropagation(); openSpqdcKeuze(d.l); });
+    kop.append(lt, el('span', 'naam', d.naam), kies); t.appendChild(kop);
+    if (!mp) {
+      t.append(el('span', 'kpi', SPQDC.key(d) === d.std ? d.stdNaam : 'Gekozen meetpunt'), el('span', 'val leeg', 'Niet in dit Excel'),
+        el('span', 'note', 'Dit meetpunt staat niet in het ingelezen bestand. Kies een ander meetpunt met Wijzig.'));
+      box.appendChild(t); return;
+    }
+    const tot = mpWeek(mp, dien);
+    const perWeek = weeks.map((w) => ({ w, v: mpWeek(mp, dien.filter((r) => r.week === w)) }));
+    const met = perWeek.filter((p) => p.v != null);
+    t.appendChild(el('span', 'kpi', mp.label));
+    t.appendChild(el('span', 'val' + (tot == null ? ' leeg' : ''), tot == null ? 'Niet ingevuld' : mpFmt(mp, tot)));
+    const laatst = met[met.length - 1]; const vorig = met[met.length - 2];
+    t.appendChild(el('span', 'note', spqUitleg(mp) + (laatst ? `. Week ${wl(laatst.w)}: ${mpFmt(mp, laatst.v)}` + (vorig ? ` (week ${wl(vorig.w)}: ${mpFmt(mp, vorig.v)})` : '') : '') + '.'));
+    if (met.length > 1) {
+      const W = 200, H = 34; const svg = d3.select(t).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('preserveAspectRatio', 'none').attr('aria-hidden', 'true');
+      const x = d3.scaleBand().domain(weeks).range([0, W]).padding(0.2);
+      const y = d3.scaleLinear().domain([Math.min(0, d3.min(met, (p) => p.v)), d3.max(met, (p) => p.v) || 1]).range([H - 1, 2]);
+      if (mp.agg === 'som') svg.selectAll('rect').data(met).join('rect').attr('class', (p) => (p === laatst ? 'laatst' : null)).attr('x', (p) => x(p.w)).attr('width', x.bandwidth())
+        .attr('y', (p) => y(Math.max(0, p.v))).attr('height', (p) => Math.max(p.v ? 1 : 0, y(0) - y(Math.max(0, p.v)))).append('title').text((p) => `Week ${wl(p.w)}: ${mpFmt(mp, p.v)}`);
+      else svg.append('path').attr('d', d3.line().defined((p) => p.v != null).x((p) => x(p.w) + x.bandwidth() / 2).y((p) => y(p.v))(perWeek));
+    }
+    t.classList.add('klik-tegel'); t.tabIndex = 0; t.setAttribute('role', 'button'); t.title = 'Klik voor de diensten';
+    t.setAttribute('aria-label', `${d.l}, ${d.naam}: ${mp.label}, ${tot == null ? 'niet ingevuld' : mpFmt(mp, tot)}. Klik voor de diensten.`);
+    klikbaar(t, () => {
+      const rs = dien.filter((r) => { const v = mp.get(r); return v != null && (mp.agg === 'gem' || v > 0); }).sort((a, b) => mp.get(b) - mp.get(a));
+      toonLijst(`${d.l} · ${mp.label}`, mp.agg === 'gem' ? 'Diensten waar dit is ingevuld, van hoog naar laag.' : 'Diensten waar dit voorkwam, van veel naar weinig.', rs, mp.key.startsWith('b:') ? [] : [mp]);
+    });
+    box.appendChild(t);
+  });
+}
+function openSpqdcKeuze(focusL) {
+  const p = $('spqdc-keuze'); const lijst = $('spqdc-lijst'); lijst.replaceChildren();
+  SPQDC_DEF.forEach((d) => {
+    const lab = el('label'); const sel = document.createElement('select'); sel.id = 'spq-' + d.l; vulMeetpuntSelect(sel, null);
+    const k = SPQDC.key(d); if (!mpVan(k)) { const o = new Option(`${d.stdNaam} (niet in dit Excel)`, k); sel.insertBefore(o, sel.firstChild); } sel.value = k;
+    sel.addEventListener('change', () => { SPQDC.zet(d, sel.value); render(); });
+    const b = el('span', 'letter', d.l); b.style.cssText = 'font-weight:700'; b.title = d.naam;
+    lab.htmlFor = sel.id; lab.append(b, sel); lab.setAttribute('aria-label', `${d.l}, ${d.naam}`); lijst.appendChild(lab);
+  });
+  p.hidden = false; $('spqdc-knop').setAttribute('aria-expanded', 'true');
+  const f = $('spq-' + (focusL || 'S')); if (f) f.focus();
+}
+const sluitSpqdcKeuze = () => { $('spqdc-keuze').hidden = true; $('spqdc-knop').setAttribute('aria-expanded', 'false'); };
+$('spqdc-knop').addEventListener('click', () => { if ($('spqdc-keuze').hidden) { if (S.data) openSpqdcKeuze(); } else sluitSpqdcKeuze(); });
+$('spqdc-klaar').addEventListener('click', () => { sluitSpqdcKeuze(); $('spqdc-knop').focus(); });
+$('spqdc-standaard').addEventListener('click', () => { SPQDC.standaard(); render(); openSpqdcKeuze(); });
 
 /* ===== Indeling: volgorde en zichtbaarheid van onderdelen, per browser onthouden ===== */
 const INDELING_SLEUTEL = 'bison-indeling-v1';
