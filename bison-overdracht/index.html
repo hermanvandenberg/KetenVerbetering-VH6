@@ -1604,7 +1604,10 @@ koppelTegels();
 
 /* ===== Verbeteracties uit de plaatjes lezen (tekstherkenning in de browser, niets wordt verstuurd) ===== */
 const OCR_SLEUTEL = 'bison-ocr-v1';
-const OCR_LIB = 'lib/tesseract/';
+// Op de website staat de tekstherkenning naast deze pagina. Open je het dashboard als los bestand (bijv. de offline versie),
+// dan wordt hij bij internet van de website gehaald. Zonder internet werkt alleen het lezen van plaatjes niet.
+const OCR_ONLINE = 'https://hermanvandenberg.github.io/KetenVerbetering-VH6/bison-overdracht/lib/tesseract/';
+const OCR_LIB = location.protocol.startsWith('http') ? new URL('lib/tesseract/', location.href).href : OCR_ONLINE;
 const VA = { status: 'leeg', items: [], gelezen: 0, totaal: 0, fout: '', run: 0 };
 // Zet de gelezen woorden van een plaatje om in een tabel: kolommen zijn verticale stroken zonder tekst, rijen zijn blokken regels met witruimte ertussen.
 function maakTabel(words, W, lijnenY) {
@@ -1677,13 +1680,13 @@ async function leesVerbeteracties(D, book) {
   for (const a of lijst) { const bytes = await book.bestand(a.pad); if (!bytes) continue; const h = hashBytes(bytes); if (cache[h]) resultaten.push({ a, t: cache[h] }); else teLezen.push({ a, bytes, h }); }
   VA.gelezen = resultaten.length;
   if (teLezen.length) {
-    if (!location.protocol.startsWith('http')) { VA.status = 'lokaal'; } else {
+    if (!location.protocol.startsWith('http') && navigator.onLine === false) { VA.status = 'lokaal'; } else {
       VA.status = 'bezig'; drawVerbeteracties();
-      let worker = null;
+      let worker = null; let geenNet = false;
       try {
-        await laadScript(OCR_LIB + 'tesseract.min.js');
-        worker = await Tesseract.createWorker('nld', 1, { workerPath: new URL(OCR_LIB + 'worker.min.js', location.href).href, corePath: new URL(OCR_LIB + 'core', location.href).href, langPath: new URL(OCR_LIB + 'lang', location.href).href });
-        for (const x of teLezen) {
+        try { await laadScript(OCR_LIB + 'tesseract.min.js'); } catch (e) { if (location.protocol.startsWith('http')) throw e; geenNet = true; }
+        if (!geenNet) worker = await Tesseract.createWorker('nld', 1, { workerPath: OCR_LIB + 'worker.min.js', corePath: OCR_LIB + 'core', langPath: OCR_LIB + 'lang' });
+        for (const x of geenNet ? [] : teLezen) {
           if (run !== VA.run) break;
           const type = /\.jpe?g$/i.test(x.a.pad) ? 'image/jpeg' : 'image/png'; const blob = new Blob([x.bytes], { type });
           const bmp = await createImageBitmap(blob); const W = bmp.width; const lijnenY = scheidingslijnen(bmp); bmp.close && bmp.close();
@@ -1696,7 +1699,7 @@ async function leesVerbeteracties(D, book) {
       if (worker) worker.terminate();
       try { localStorage.setItem(OCR_SLEUTEL, JSON.stringify(cache)); } catch (e) { /* geen opslag: de volgende keer opnieuw lezen */ }
       if (run !== VA.run) return;
-      VA.status = VA.fout ? 'fout' : 'klaar';
+      VA.status = geenNet ? 'lokaal' : VA.fout ? 'fout' : 'klaar';
     }
   } else VA.status = 'klaar';
   // Tabellen omzetten naar verbeteracties; een losse kop geldt voor het plaatje eronder op hetzelfde blad
@@ -1725,7 +1728,7 @@ async function leesVerbeteracties(D, book) {
 function drawVerbeteracties() {
   const st = $('va-status'); const tb = $('t-va'); if (!st || !tb) return;
   const msg = { leeg: 'Laad het Excel om de verbeteracties te lezen.', geen: 'In dit bestand staan geen plaatjes.',
-    lokaal: 'Het lezen van plaatjes werkt alleen in de websiteversie van het dashboard (via GitHub Pages), niet als je het dashboard als los bestand opent (ook niet de offline versie). Alle andere onderdelen werken wel.',
+    lokaal: 'Voor het lezen van de plaatjes is internet nodig. Er is nu geen verbinding. Alle andere onderdelen werken wel. Laad het Excel opnieuw als je weer internet hebt.',
     bezig: `Plaatjes worden gelezen in je browser: ${F.int(VA.gelezen)} van ${F.int(VA.totaal)}. De eerste keer duurt dit even; daarna onthoudt deze browser het.`,
     klaar: `${F.int(VA.items.length)} verbeteracties gelezen uit ${F.int(VA.plaatjes || 0)} plaatjes.`,
     fout: 'Het lezen van de plaatjes is niet gelukt: ' + VA.fout };
