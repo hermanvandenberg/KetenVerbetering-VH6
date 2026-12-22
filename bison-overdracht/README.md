@@ -33,7 +33,7 @@ De tabellen met verbeteracties staan in het Excel als plaatjes. Het dashboard le
 
 ## Offline versie
 
-`bison-dashboard-offline.html` is het hele dashboard in één bestand. Download het, zet het op je computer of een netwerkschijf, en open het met dubbelklik. Er is geen internet nodig. Alles werkt, behalve het lezen van de plaatjes met verbeteracties (dat werkt alleen in de websiteversie). Zonder internet gebruikt de browser een standaardlettertype.
+`bison-dashboard-offline.html` is het hele dashboard in één bestand. Download het, zet het op je computer of een netwerkschijf, en open het met dubbelklik. Zonder internet werkt alles, behalve het lezen van de plaatjes met verbeteracties. Met internet haalt het bestand de tekstherkenning van de website, en werkt dat ook. Zonder internet gebruikt de browser een standaardlettertype.
 
 Na een wijziging in `index.html` maak je de offline versie opnieuw met `python3 tools/maak-offline.py`.
 
