@@ -1923,11 +1923,11 @@ function drawInzichten(D, dien, meld, weeks) {
 /* ===== SPQDC: vijf KPI-tegels bovenaan. Per letter is het meetpunt te kiezen (per browser onthouden). ===== */
 const SPQDC_SLEUTEL = 'bison-spqdc-v1';
 const SPQDC_DEF = [
-  { l: 'S', naam: 'Veiligheid', std: 'x:veilig', stdNaam: 'Veiligheidsmeldingen (kolommen Ongeval en Onveilige situatie)' },
-  { l: 'P', naam: 'Mensen', std: 'k:in de sterkte aan dek', stdNaam: 'In de sterkte aan dek' },
-  { l: 'Q', naam: 'Kwaliteit', std: 'k:gebrekkig onderhoud', stdNaam: 'Gebrekkig onderhoud' },
-  { l: 'D', naam: 'Levering', std: 't:plan', stdNaam: 'Meldingen over planning laat, onduidelijk of gewijzigd' },
-  { l: 'C', naam: 'Kosten', std: 'k:herwerk', stdNaam: 'Herwerk' }
+  { l: 'S', naam: 'Safety', std: 'x:veilig', stdNaam: 'Veiligheidsmeldingen (kolommen Ongeval en Onveilige situatie)' },
+  { l: 'P', naam: 'People', std: 'k:in de sterkte aan dek', stdNaam: 'In de sterkte aan dek' },
+  { l: 'Q', naam: 'Quality', std: 'k:gebrekkig onderhoud', stdNaam: 'Gebrekkig onderhoud' },
+  { l: 'D', naam: 'Delivery', std: 't:plan', stdNaam: 'Meldingen over planning laat, onduidelijk of gewijzigd' },
+  { l: 'C', naam: 'Cost', std: 'k:herwerk', stdNaam: 'Herwerk' }
 ];
 const SPQDC = (() => {
   let keuze = {};
